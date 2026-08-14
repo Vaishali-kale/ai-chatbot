@@ -1,41 +1,24 @@
 const express = require("express");
+const serverless = require("serverless-http");
 const cors = require("cors");
-require("dotenv").config();
 
 const { GoogleGenAI } = require("@google/genai");
 
 const app = express();
 
-// CORS
-app.use(
-  cors({
-    origin: "http://localhost:5173",
-    methods: ["GET", "POST", "OPTIONS"],
-    allowedHeaders: ["Content-Type"],
-  })
-);
-
+app.use(cors());
 app.use(express.json());
 
-// Check Gemini API key
-console.log(
-  "Gemini API key loaded:",
-  process.env.GEMINI_API_KEY ? "YES" : "NO"
-);
-
-// Gemini client
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
-// Test route
 app.get("/", (req, res) => {
   res.json({
     message: "AI Chatbot Backend is running",
   });
 });
 
-// Chat API
 app.post("/api/chat", async (req, res) => {
   try {
     const { message } = req.body;
@@ -68,9 +51,4 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
-// Start server
-const PORT = 5000;
-
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+module.exports.handler = serverless(app);
