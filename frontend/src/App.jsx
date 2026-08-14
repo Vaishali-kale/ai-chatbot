@@ -6,30 +6,34 @@ function App() {
   const [message, setMessage] = useState("");
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(false);
+const sendMessage = async () => {
+  if (!message.trim()) return;
 
-  const sendMessage = async () => {
-    if (!message.trim()) return;
+  try {
+    setLoading(true);
+    setReply("");
 
-    try {
-      setLoading(true);
+    const response = await axios.post(
+      "https://sparkling-daffodil-e35233.netlify.app/api/chat",
+      {
+        message: message,
+      }
+    );
 
-      const response = await axios.post(
-        "http://localhost:5000/api/chat",
-        {
-          message: message
-        }
-      );
+    setReply(response.data.reply);
 
-      setReply(response.data.reply);
+  } catch (error) {
+    console.error("API Error:", error);
 
-    } catch (error) {
-      console.error(error);
-      setReply("Error connecting to server.");
-    } finally {
-      setLoading(false);
-    }
-  };
+    setReply(
+      error.response?.data?.error ||
+      "Error connecting to server."
+    );
 
+  } finally {
+    setLoading(false);
+  }
+};
   return (
     <div className="container">
       <div className="chat-box">
